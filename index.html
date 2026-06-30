@@ -1,234 +1,45 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Competition Dashboard</title>
-<style>
-  :root {
-    --bg: #0f1220;
-    --panel: #171a2b;
-    --panel-2: #1e2236;
-    --line: #2a2f4a;
-    --text: #e8eaf2;
-    --muted: #9aa0bd;
-    --accent: #6c7bff;
-    --accent-2: #46e0c0;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: radial-gradient(1200px 600px at 80% -10%, #1b2140 0%, var(--bg) 60%);
-    color: var(--text);
-    min-height: 100vh;
-  }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; margin-bottom: 22px;
-  }
-  .title { display: flex; flex-direction: column; }
-  h1 { font-size: 1.5rem; margin: 0; letter-spacing: .3px; }
-  .sub { color: var(--muted); font-size: .85rem; margin-top: 2px; }
-  .refresh {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: linear-gradient(135deg, var(--accent), #5766e0);
-    color: white; border: none; padding: 10px 16px;
-    border-radius: 10px; font-size: .9rem; font-weight: 600;
-    cursor: pointer; transition: transform .15s ease, opacity .2s;
-    box-shadow: 0 6px 20px rgba(108,123,255,.35);
-  }
-  .refresh:hover { transform: translateY(-1px); }
-  .refresh:active { transform: translateY(0); }
-  .refresh.loading svg { animation: spin 1s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .tabs { display: flex; gap: 6px; background: var(--panel); padding: 6px;
-    border-radius: 12px; border: 1px solid var(--line); width: fit-content; margin-bottom: 18px; }
-  .tab {
-    border: none; background: transparent; color: var(--muted);
-    padding: 9px 18px; border-radius: 8px; cursor: pointer;
-    font-size: .9rem; font-weight: 600; transition: all .2s;
-  }
-  .tab:hover { color: var(--text); }
-  .tab.active { background: var(--panel-2); color: var(--text);
-    box-shadow: inset 0 0 0 1px var(--line); }
-  .card {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: var(--radius); overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0,0,0,.25);
-  }
-  .panel { display: none; }
-  .panel.active { display: block; }
-  .table-scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  thead th {
-    text-align: left; padding: 14px 16px; color: var(--muted);
-    font-weight: 600; text-transform: uppercase; letter-spacing: .6px;
-    font-size: .72rem; background: var(--panel-2);
-    border-bottom: 1px solid var(--line); white-space: nowrap;
-  }
-  tbody td {
-    padding: 13px 16px; border-bottom: 1px solid var(--line);
-    white-space: nowrap; vertical-align: middle;
-  }
-  tbody tr:last-child td { border-bottom: none; }
-  tbody tr:hover td { background: rgba(108,123,255,.06); }
-  .rank { font-weight: 700; color: var(--muted); width: 50px; }
-  .rank.top { color: var(--accent-2); }
-  .name { font-weight: 600; }
-  .total { font-weight: 700; color: var(--accent-2); text-align: right; }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  /* targets merged name cell */
-  td.merged { font-weight: 600; background: rgba(255,255,255,.015);
-    border-right: 1px solid var(--line); }
-  .state { padding: 50px; text-align: center; color: var(--muted); }
-  .state.error { color: #ff8a8a; }
-  .pill { display:inline-block; padding:3px 9px; border-radius:999px;
-    background: rgba(70,224,192,.12); color: var(--accent-2);
-    font-size:.78rem; font-weight:600; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Competition Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="title">
-      <h1>🏆 Competition Dashboard</h1>
-      <span class="sub" id="updated">—</span>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>🏆 Competition Dashboard</h1>
+        <span class="sub" id="updated">—</span>
+      </div>
+      <button class="refresh" id="refreshBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 4v6h-6M1 20v-6h6"/>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+        Refresh
+      </button>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="leaderboard">Leaderboard</button>
+      <button class="tab" data-tab="breakdown">Breakdown</button>
+      <button class="tab" data-tab="targets">Targets</button>
     </div>
-    <button class="refresh" id="refreshBtn" onclick="loadAll()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-      </svg>
-      Refresh
-    </button>
-  </header>
-  <div class="tabs">
-    <button class="tab active" data-tab="leaderboard" onclick="switchTab('leaderboard')">Leaderboard</button>
-    <button class="tab" data-tab="breakdown" onclick="switchTab('breakdown')">Breakdown</button>
-    <button class="tab" data-tab="targets" onclick="switchTab('targets')">Targets</button>
+
+    <div class="card">
+      <div class="panel active" id="leaderboard"><div class="state">Loading…</div></div>
+      <div class="panel" id="breakdown"><div class="state">Loading…</div></div>
+      <div class="panel" id="targets"><div class="state">Loading…</div></div>
+    </div>
   </div>
-  <div class="card">
-    <div class="panel active" id="leaderboard"><div class="state">Loading…</div></div>
-    <div class="panel" id="breakdown"><div class="state">Loading…</div></div>
-    <div class="panel" id="targets"><div class="state">Loading…</div></div>
-  </div>
-</div>
-<script>
-/* ============ CONFIG ============
-   1. Share your sheet: "Anyone with the link can view".
-   2. Paste the Spreadsheet ID from the URL:
-      https://docs.google.com/spreadsheets/d/<THIS_PART>/edit
-   3. Make SHEETS names match your tab names exactly.            */
-const SHEET_ID = "1VTmSB9dKXAmJYSMNCNTwdyNDSo3dt3oYxV0qGFl8TDA";
-const SHEETS = {
-  leaderboard: "Leaderboard",
-  breakdown:   "Breakdown",
-  targets:     "Targets"
-};
-/* ================================ */
-function gvizUrl(sheetName){
-  return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq`
-       + `?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
-}
-// Fetch + parse Google Visualization JSON -> array of row arrays (strings)
-async function fetchSheet(sheetName){
-  const res = await fetch(gvizUrl(sheetName));
-  const txt = await res.text();
-  const json = JSON.parse(txt.substring(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
-  const t = json.table;
-  const headers = t.cols.map(c => (c.label || "").trim());
-  const rows = t.rows.map(r =>
-    r.c.map(cell => cell == null ? "" : (cell.f != null ? cell.f : cell.v))
-  );
-  // If header labels are blank, treat first row as headers
-  if (headers.every(h => h === "")) {
-    return { headers: rows[0], rows: rows.slice(1) };
-  }
-  return { headers, rows };
-}
-const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-/* ---------- Renderers ---------- */
-function renderLeaderboard({ rows }){
-  const body = rows.map(r => {
-    const [pos, name, total] = r;
-    const top = Number(pos) <= 3 ? "top" : "";
-    return `<tr>
-      <td class="rank ${top}">${esc(pos)}</td>
-      <td class="name">${esc(name)}</td>
-      <td class="total">${esc(total)}</td>
-    </tr>`;
-  }).join("");
-  return `<div class="table-scroll"><table>
-    <thead><tr><th>Pos</th><th>Name</th><th style="text-align:right">Total</th></tr></thead>
-    <tbody>${body}</tbody></table></div>`;
-}
-function renderGeneric({ headers, rows }){
-  const head = headers.map((h,i) =>
-    `<th style="${i>0?'text-align:right':''}">${esc(h)}</th>`).join("");
-  const body = rows.map(r => `<tr>` + r.map((v,i) =>
-    `<td class="${i===0?'name':'num'}">${esc(v)}</td>`).join("") + `</tr>`).join("");
-  return `<div class="table-scroll"><table>
-    <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
-}
-/* Targets: Name is merged across its sub-rows.
-   gviz returns the value only in the first row of a merge; others come back "".
-   We group consecutive rows under the most recent non-empty Name.            */
-function renderTargets({ headers, rows }){
-  const head = headers.map((h,i) =>
-    `<th style="${i>1?'text-align:right':''}">${esc(h)}</th>`).join("");
-  // Build groups: new group whenever Name (col 0) is non-empty
-  const groups = [];
-  rows.forEach(r => {
-    if (String(r[0]).trim() !== "") groups.push([r]);
-    else if (groups.length) groups[groups.length-1].push(r);
-    else groups.push([r]);
-  });
-  const body = groups.map(g => g.map((r, idx) => {
-    let cells = "";
-    if (idx === 0) {
-      cells += `<td class="merged name" rowspan="${g.length}">${esc(r[0])}</td>`;
-    }
-    // remaining columns (skip the merged Name col)
-    cells += r.slice(1).map((v,i) =>
-      `<td class="${i===0?'name':'num'}">${esc(v)}</td>`).join("");
-    return `<tr>${cells}</tr>`;
-  }).join("")).join("");
-  return `<div class="table-scroll"><table>
-    <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
-}
-/* ---------- App ---------- */
-function switchTab(id){
-  document.querySelectorAll(".tab").forEach(t =>
-    t.classList.toggle("active", t.dataset.tab === id));
-  document.querySelectorAll(".panel").forEach(p =>
-    p.classList.toggle("active", p.id === id));
-}
-async function loadAll(){
-  const btn = document.getElementById("refreshBtn");
-  btn.classList.add("loading");
-  const jobs = [
-    ["leaderboard", SHEETS.leaderboard, renderLeaderboard],
-    ["breakdown",   SHEETS.breakdown,   renderGeneric],
-    ["targets",     SHEETS.targets,     renderTargets],
-  ];
-  await Promise.all(jobs.map(async ([id, sheet, render]) => {
-    const el = document.getElementById(id);
-    try {
-      const data = await fetchSheet(sheet);
-      el.innerHTML = render(data);
-    } catch (e) {
-      el.innerHTML = `<div class="state error">⚠️ Could not load "${sheet}".<br>
-        Check the Sheet ID, tab name, and sharing settings.</div>`;
-      console.error(e);
-    }
-  }));
-  document.getElementById("updated").innerHTML =
-    `<span class="pill">Updated ${new Date().toLocaleTimeString()}</span>`;
-  btn.classList.remove("loading");
-}
-loadAll();
-</script>
+
+  <!-- Load order matters: config → api → renderers → app -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/renderers.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
