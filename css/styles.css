@@ -108,9 +108,9 @@ td.merged {
 .rank.silver { color: #cfd6e0; }
 .rank.bronze { color: #e0a16a; }
 
-tbody tr.gold   { background: linear-gradient(90deg, rgba(255,200,60,.15),  transparent 70%); }
-tbody tr.silver { background: linear-gradient(90deg, rgba(205,213,223,.13), transparent 70%); }
-tbody tr.bronze { background: linear-gradient(90deg, rgba(224,161,106,.15), transparent 70%); }
+tbody tr.gold   { background: linear-gradient(90deg, rgba(255,200,60,.15),  transparent 88%); }
+tbody tr.silver { background: linear-gradient(90deg, rgba(205,213,223,.13), transparent 88%); }
+tbody tr.bronze { background: linear-gradient(90deg, rgba(224,161,106,.15), transparent 88%); }
 
 tbody tr.gold   td:first-child { box-shadow: inset 3px 0 0 #ffd76a; }
 tbody tr.silver td:first-child { box-shadow: inset 3px 0 0 #cfd6e0; }
@@ -122,7 +122,7 @@ th.sortable:hover { color: var(--text); }
 th .arrow { margin-left: 5px; font-size: .72em; color: var(--accent); }
 
 /* ---------- Targets: completed (greyed) rows ---------- */
-tbody tr.complete { opacity: .5; background: rgba(0,0,0,.15); }
+tbody tr.complete { opacity: .35; background: rgba(0,0,0,.28); }
 
 /* ---------- Targets: points cell states (must come AFTER .complete) ---------- */
 td.points-zero { background: rgba(255,90,90,.16);  color: #ff9a9a !important; font-weight: 600; }
