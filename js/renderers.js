@@ -33,8 +33,9 @@ function renderLeaderboard({ rows }) {
   </table></div>`;
 }
 
-/* ---------- Breakdown (sortable) ----------
-   `sort` = { col: number|null, dir: 1 | -1 }.  Click handling lives in app.js. */
+/* ---------- Breakdown (app-generated Pos + sortable) ----------
+   `sort` = { col: number|null, dir: 1 | -1 }.  Click handling lives in app.js.
+   Pos is generated here (1..n of the displayed order), not from the sheet.   */
 function renderBreakdown(data, sort = { col: null, dir: 1 }) {
   const { headers } = data;
   const rows = [...data.rows];
@@ -51,16 +52,18 @@ function renderBreakdown(data, sort = { col: null, dir: 1 }) {
     });
   }
 
-  const head = headers.map((h, i) => {
+  const head = `<th>Pos</th>` + headers.map((h, i) => {
     const arrow = sort.col === i ? (sort.dir === 1 ? "▲" : "▼") : "";
     return `<th class="sortable" data-col="${i}" style="${i > 0 ? "text-align:right" : ""}">
       ${esc(h)}<span class="arrow">${arrow}</span>
     </th>`;
   }).join("");
 
-  const body = rows.map(r =>
-    `<tr>` + r.map((v, i) =>
-      `<td class="${i === 0 ? "name" : "num"}">${esc(v)}</td>`).join("") + `</tr>`
+  const body = rows.map((r, idx) =>
+    `<tr>
+       <td class="rank">${idx + 1}</td>
+       ${r.map((v, i) => `<td class="${i === 0 ? "name" : "num"}">${esc(v)}</td>`).join("")}
+     </tr>`
   ).join("");
 
   return `<div class="table-scroll"><table>
